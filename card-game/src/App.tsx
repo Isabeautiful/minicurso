@@ -1,4 +1,4 @@
-// App.tsx - UNO para 2 jogadores
+// App.tsx - UNO Simplificado para 2 jogadores
 import { useReducer } from 'react';
 import { unoReducer } from './context/unoReducer';
 import { CartaUno } from './components/CartaUno';
@@ -11,7 +11,6 @@ function App() {
     monteCompra: [],
     monteDescarte: [],
     vez: 0,
-    direcao: 1,
     corAtual: 'vermelho',
     vencedor: null,
     estado: 'preparacao'
@@ -38,7 +37,6 @@ function App() {
   };
 
   const podeJogarCarta = (carta: any) => {
-    if (carta.cor === 'preto') return true;
     return carta.cor === state.corAtual || carta.valor === cartaTopo.valor;
   };
 
@@ -47,7 +45,7 @@ function App() {
       <div className="tela-vitoria">
         <div className="vitoria-container">
           <h1>🎉 {state.vencedor.nome} Venceu!</h1>
-          <p>UNO! 🃏</p>
+          <p>Parabéns! 🃏</p>
           <button 
             onClick={() => dispatch({ type: 'INICIAR_JOGO' })}
             className="btn-principal"
@@ -62,7 +60,7 @@ function App() {
   return (
     <div className="app-uno">
       <header className="header-uno">
-        <h1>🎮 UNO - 2 Jogadores</h1>
+        <h1>🎮 UNO Simplificado</h1>
         <div className="info-jogo">
           <span>Vez: <strong>{jogadorAtual?.nome}</strong></span>
           <span>Cor atual: <span className={`cor-${state.corAtual}`}>{state.corAtual}</span></span>

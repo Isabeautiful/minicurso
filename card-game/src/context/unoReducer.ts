@@ -5,9 +5,7 @@ import { BARALHO_COMPLETO } from '../types/gametypes';
 type AcaoUno =
   | { type: 'INICIAR_JOGO' }
   | { type: 'JOGAR_CARTA'; carta: Carta; jogadorIndex: number }
-  | { type: 'COMPRAR_CARTA'; jogadorIndex: number }
-  | { type: 'PASSAR_VEZ' }
-  | { type: 'MUDAR_COR'; novaCor: string };
+  | { type: 'COMPRAR_CARTA'; jogadorIndex: number };
 
 export function unoReducer(state: EstadoJogo, action: AcaoUno): EstadoJogo {
   switch (action.type) {
@@ -19,12 +17,6 @@ export function unoReducer(state: EstadoJogo, action: AcaoUno): EstadoJogo {
     
     case 'COMPRAR_CARTA':
       return comprarCarta(state, action.jogadorIndex);
-    
-    case 'PASSAR_VEZ':
-      return passarVez(state);
-    
-    case 'MUDAR_COR':
-      return mudarCor(state, action.novaCor);
     
     default:
       return state;
@@ -51,20 +43,15 @@ function iniciarJogo(): EstadoJogo {
     }
   ];
 
-  // Primeira carta do descarte (não pode ser curinga)
-  let cartaInicial = baralhoEmbaralhado.pop()!;
-  while (cartaInicial.cor === 'preto') {
-    baralhoEmbaralhado.unshift(cartaInicial);
-    cartaInicial = baralhoEmbaralhado.pop()!;
-  }
+  // Primeira carta do descarte
+  const cartaInicial = baralhoEmbaralhado.pop()!;
 
   return {
     jogadores,
     monteCompra: baralhoEmbaralhado,
     monteDescarte: [cartaInicial],
     vez: 0, // Jogador 1 começa
-    direcao: 1,
-    corAtual: cartaInicial.cor as any,
+    corAtual: cartaInicial.cor,
     vencedor: null,
     estado: 'jogando'
   };
@@ -99,64 +86,15 @@ function jogarCarta(state: EstadoJogo, carta: Carta, jogadorIndex: number): Esta
     };
   }
 
-  // Aplicar efeitos da carta
-  let proximaVez = state.vez;
-  let novaDirecao = state.direcao;
-
-  switch (carta.valor) {
-    case 'pular':
-      // Pula o próximo jogador
-      proximaVez = getProximoJogador(state.vez, state.direcao, state.jogadores.length);
-      break;
-    
-    case 'reverter':
-      // Inverte a direção (em 2 jogadores, funciona como pular)
-      novaDirecao = state.direcao === 1 ? -1 : 1;
-      break;
-    
-    case '+2':
-      // Próximo jogador compra 2 cartas e perde a vez
-      const proximoJogador = getProximoJogador(state.vez, state.direcao, state.jogadores.length);
-      const estadoComCompra = comprarMultiplasCartas(state, proximoJogador, 2);
-      return {
-        ...estadoComCompra,
-        jogadores: novosJogadores,
-        monteDescarte: novoDescarte,
-        vez: getProximoJogador(proximoJogador, novaDirecao, state.jogadores.length),
-        direcao: novaDirecao,
-        corAtual: carta.cor === 'preto' ? state.corAtual : carta.cor
-      };
-    
-    case 'curinga':
-    case 'curinga+4':
-      // Para curingas, mantém a vez atual para o jogador escolher a cor
-      if (carta.valor === 'curinga+4') {
-        const proximoJogador = getProximoJogador(state.vez, state.direcao, state.jogadores.length);
-        const estadoComCompra = comprarMultiplasCartas(state, proximoJogador, 4);
-        return {
-          ...estadoComCompra,
-          jogadores: novosJogadores,
-          monteDescarte: novoDescarte,
-          direcao: novaDirecao,
-          corAtual: state.corAtual // Mantém até escolher nova cor
-        };
-      }
-      // Para curinga normal, mantém a vez para escolher cor
-      return {
-        ...state,
-        jogadores: novosJogadores,
-        monteDescarte: novoDescarte,
-        corAtual: state.corAtual // Mantém até escolher nova cor
-      };
-  }
+  // Passar para o próximo jogador
+  const proximaVez = (state.vez + 1) % state.jogadores.length;
 
   return {
     ...state,
     jogadores: novosJogadores,
     monteDescarte: novoDescarte,
     vez: proximaVez,
-    direcao: novaDirecao,
-    corAtual: carta.cor === 'preto' ? state.corAtual : carta.cor
+    corAtual: carta.cor
   };
 }
 
@@ -186,7 +124,7 @@ function comprarCarta(state: EstadoJogo, jogadorIndex: number): EstadoJogo {
   novosJogadores[jogadorIndex] = { ...jogador, mao: novaMao };
 
   // Passar a vez automaticamente após comprar
-  const proximaVez = getProximoJogador(state.vez, state.direcao, state.jogadores.length);
+  const proximaVez = (state.vez + 1) % state.jogadores.length;
 
   return {
     ...state,
@@ -196,63 +134,7 @@ function comprarCarta(state: EstadoJogo, jogadorIndex: number): EstadoJogo {
   };
 }
 
-function passarVez(state: EstadoJogo): EstadoJogo {
-  const proximaVez = getProximoJogador(state.vez, state.direcao, state.jogadores.length);
-  
-  return {
-    ...state,
-    vez: proximaVez
-  };
-}
-
-function mudarCor(state: EstadoJogo, novaCor: string): EstadoJogo {
-  // Passar para o próximo jogador após mudar a cor
-  const proximaVez = getProximoJogador(state.vez, state.direcao, state.jogadores.length);
-  
-  return {
-    ...state,
-    corAtual: novaCor as any,
-    vez: proximaVez
-  };
-}
-
 function podeJogarCarta(carta: Carta, cartaTopo: Carta, corAtual: string): boolean {
-  // Curingas sempre podem ser jogados
-  if (carta.cor === 'preto') return true;
-  
   // Mesma cor ou mesmo valor
   return carta.cor === corAtual || carta.valor === cartaTopo.valor;
-}
-
-function getProximoJogador(vezAtual: number, direcao: number, totalJogadores: number): number {
-  let proximo = vezAtual + direcao;
-  if (proximo >= totalJogadores) proximo = 0;
-  if (proximo < 0) proximo = totalJogadores - 1;
-  return proximo;
-}
-
-function comprarMultiplasCartas(state: EstadoJogo, jogadorIndex: number, quantidade: number): EstadoJogo {
-  const jogador = state.jogadores[jogadorIndex];
-  
-  // Verificar se há cartas suficientes no monte de compra
-  let cartasParaComprar: Carta[] = [];
-  let monteCompraRestante = [...state.monteCompra];
-  
-  for (let i = 0; i < quantidade; i++) {
-    if (monteCompraRestante.length === 0) {
-      break;
-    }
-    const carta = monteCompraRestante.pop()!;
-    cartasParaComprar.push(carta);
-  }
-  
-  const novaMao = [...jogador.mao, ...cartasParaComprar];
-  const novosJogadores = [...state.jogadores];
-  novosJogadores[jogadorIndex] = { ...jogador, mao: novaMao };
-
-  return {
-    ...state,
-    jogadores: novosJogadores,
-    monteCompra: monteCompraRestante
-  };
 }

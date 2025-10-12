@@ -1,4 +1,4 @@
-/* App.css - UNO */
+/* App.css - UNO Simplificado */
 :root {
   --vermelho: #e74c3c;
   --azul: #3498db;
@@ -22,7 +22,7 @@ body {
 }
 
 .app-uno {
-  max-width: 1200px;
+  max-width: 1000px;
   margin: 0 auto;
   padding: 20px;
   min-height: 100vh;
@@ -31,11 +31,14 @@ body {
 /* Header */
 .header-uno {
   text-align: center;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
+  padding: 15px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 15px;
 }
 
 .header-uno h1 {
-  font-size: 3em;
+  font-size: 2.5em;
   margin-bottom: 10px;
   text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
 }
@@ -51,24 +54,33 @@ body {
 .area-jogo-uno {
   display: flex;
   flex-direction: column;
-  gap: 40px;
-  min-height: 70vh;
+  gap: 20px;
+  flex: 1;
 }
 
 /* Jogadores */
-.jogador-oponente, .jogador-humano {
+.jogador-area {
   text-align: center;
+  padding: 15px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 15px;
+  transition: all 0.3s ease;
 }
 
-.jogador-oponente h2, .jogador-humano h2 {
+.jogador-ativo {
+  background: rgba(255,255,255,0.2);
+  border: 2px solid rgba(255,255,255,0.3);
+}
+
+.jogador-area h2 {
   margin-bottom: 15px;
   font-size: 1.5em;
 }
 
-.mao-oponente, .mao-jogador {
+.mao-jogador {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
   margin-bottom: 10px;
 }
@@ -76,6 +88,7 @@ body {
 .contador-cartas {
   font-weight: bold;
   font-size: 1.1em;
+  margin-bottom: 10px;
 }
 
 /* Mesa Central */
@@ -83,19 +96,19 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 200px;
+  min-height: 150px;
 }
 
 .mesa-uno {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 15px;
 }
 
 .area-monte {
   display: flex;
-  gap: 30px;
+  gap: 20px;
   align-items: center;
 }
 
@@ -103,7 +116,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .cor-atual {
@@ -123,13 +136,13 @@ body {
 
 /* Cartas */
 .carta {
-  width: 80px;
-  height: 120px;
+  width: 70px;
+  height: 100px;
   border-radius: 8px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 8px;
+  padding: 6px;
   cursor: pointer;
   transition: all 0.3s ease;
   box-shadow: 0 4px 8px rgba(0,0,0,0.2);
@@ -163,7 +176,7 @@ body {
 }
 
 .logo-uno {
-  font-size: 1.8em;
+  font-size: 1.5em;
   font-weight: bold;
   color: white;
   text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
@@ -174,7 +187,6 @@ body {
 .carta-azul { background: var(--azul); color: white; }
 .carta-verde { background: var(--verde); color: white; }
 .carta-amarelo { background: var(--amarelo); color: #2c3e50; }
-.carta-preto { background: var(--preto); color: white; }
 
 .carta-topo, .carta-base {
   display: flex;
@@ -207,19 +219,13 @@ body {
 }
 
 /* Botões */
-.acoes-jogador {
-  display: flex;
-  justify-content: center;
-  margin-top: 20px;
-}
-
 .btn-comprar, .btn-principal {
   background: linear-gradient(135deg, #667eea, #764ba2);
   color: white;
   border: none;
-  padding: 15px 30px;
+  padding: 12px 24px;
   border-radius: 25px;
-  font-size: 1.1em;
+  font-size: 1em;
   font-weight: bold;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -267,11 +273,20 @@ body {
     font-size: 1.4em;
   }
   
-  .mao-oponente, .mao-jogador {
+  .mao-jogador {
     gap: 5px;
   }
   
   .area-monte {
     gap: 15px;
+  }
+  
+  .header-uno h1 {
+    font-size: 2em;
+  }
+  
+  .info-jogo {
+    flex-direction: column;
+    gap: 10px;
   }
 }
