@@ -20,7 +20,7 @@ export type EstadoJogo = {
   jogadores: Jogador[];
   monteCompra: Carta[];
   monteDescarte: Carta[];
-  vez: number;
+  vez: number; // índice do jogador atual
   corAtual: Cor;
   vencedor: Jogador | null;
   estado: 'preparacao' | 'jogando' | 'finalizado';
