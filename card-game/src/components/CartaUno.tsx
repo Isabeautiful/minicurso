@@ -1,5 +1,6 @@
 // components/CartaUno.tsx
 import type { Carta } from '../types/gametypes';
+import { motion } from "framer-motion"; // Importação do Framer Motion
 
 interface CartaUnoProps {
   carta: Carta;
@@ -12,18 +13,37 @@ interface CartaUnoProps {
 export function CartaUno({ carta, onClick, selecionada = false, jogavel = true, virada = false }: CartaUnoProps) {
   if (virada) {
     return (
-      <div className="carta carta-virada">
+      <motion.div 
+        className="carta carta-virada"
+        initial={{ opacity: 0, scale: 0.8 }} // Estado inicial
+        animate={{ opacity: 1, scale: 1 }}   // Estado animado
+        transition={{ duration: 0.3 }}       // Transição suave
+      >
         <div className="carta-verso">
           <div className="logo-uno">UNO</div>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <div
+    <motion.div
       className={`carta carta-${carta.cor} ${selecionada ? 'carta-selecionada' : ''} ${!jogavel ? 'carta-inativa' : ''}`}
       onClick={jogavel ? onClick : undefined}
+      // Animações básicas do Framer Motion
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={{ 
+        scale: 1.05, 
+        y: -5,
+        transition: { duration: 0.2 }
+      }}
+      whileTap={{ scale: 0.95 }}
+      transition={{ 
+        type: "spring", 
+        stiffness: 300, 
+        damping: 20 
+      }}
     >
       <div className="carta-topo">
         <span className="carta-valor-pequeno">{carta.valor}</span>
@@ -36,6 +56,6 @@ export function CartaUno({ carta, onClick, selecionada = false, jogavel = true, 
       <div className="carta-base">
         <span className="carta-valor-pequeno">{carta.valor}</span>
       </div>
-    </div>
+    </motion.div>
   );
 }

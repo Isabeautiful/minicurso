@@ -30,11 +30,12 @@ function App() {
     }
   };
 
-  const handleComprarCarta = (jogadorIndex: number) => {
-    if (jogadorIndex === state.vez) {
-      dispatch({ type: 'COMPRAR_CARTA', jogadorIndex });
-    }
-  };
+const handleComprarCarta = (jogadorIndex: number) => {
+  if (jogadorIndex === state.vez) {
+    // Animação de compra - a carta "entra" na mão
+    dispatch({ type: 'COMPRAR_CARTA', jogadorIndex });
+  }
+};
 
   const podeJogarCarta = (carta: any) => {
     return carta.cor === state.corAtual || carta.valor === cartaTopo.valor;
